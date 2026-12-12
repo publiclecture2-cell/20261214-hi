@@ -68,18 +68,18 @@ async function login(request, env, secure) {
   if (typeof password!=='string' || password.length>256) throw new TypeError('비밀번호를 확인해 주세요.');
   const client=request.headers.get('CF-Connecting-IP')||'anonymous';
   const time=now();
-  await env.EDITOR_DB.prepare('DELETE FROM attempts WHERE expires<=?').bind(time).run();
-  const attempts=await env.EDITOR_DB.prepare('SELECT failures FROM attempts WHERE client=?').bind(client).first();
+  await env.EDITOR_DB.prepare('DELETE FROM sarang_card_login_attempts WHERE expires<=?').bind(time).run();
+  const attempts=await env.EDITOR_DB.prepare('SELECT failures FROM sarang_card_login_attempts WHERE client=?').bind(client).first();
   if (attempts?.failures>=8) return fail('로그인 시도가 많습니다. 잠시 후 다시 시도해 주세요.',429);
   if (!constantEqual(await digest(password),await digest(env.ADMIN_PASSWORD))) {
-    await env.EDITOR_DB.prepare('INSERT INTO attempts VALUES (?,1,?) ON CONFLICT(client) DO UPDATE SET failures=failures+1').bind(client,time+120).run();
+    await env.EDITOR_DB.prepare('INSERT INTO sarang_card_login_attempts VALUES (?,1,?) ON CONFLICT(client) DO UPDATE SET failures=failures+1').bind(client,time+120).run();
     return fail('비밀번호를 확인해 주세요.',401);
   }
   const token=newId()+newId();
   await env.EDITOR_DB.batch([
-    env.EDITOR_DB.prepare('DELETE FROM sessions WHERE expires<=?').bind(time),
-    env.EDITOR_DB.prepare('DELETE FROM attempts WHERE client=?').bind(client),
-    env.EDITOR_DB.prepare('INSERT INTO sessions VALUES (?,?)').bind(await digest(token),time+SESSION_AGE),
+    env.EDITOR_DB.prepare('DELETE FROM sarang_card_sessions WHERE expires<=?').bind(time),
+    env.EDITOR_DB.prepare('DELETE FROM sarang_card_login_attempts WHERE client=?').bind(client),
+    env.EDITOR_DB.prepare('INSERT INTO sarang_card_sessions VALUES (?,?)').bind(await digest(token),time+SESSION_AGE),
   ]);
   return json({ok:true},200,{'Set-Cookie':sessionCookie(token,SESSION_AGE,secure)});
 }
@@ -96,10 +96,10 @@ async function projects(request,db,id) {
   switch(request.method) {
     case 'GET': {
       if (!id) {
-        const {results}=await db.prepare('SELECT * FROM projects ORDER BY updated DESC,id').all();
+        const {results}=await db.prepare('SELECT * FROM sarang_card_projects ORDER BY updated DESC,id').all();
         return json(results.map(({id,data,revision,updated})=>({id,title:JSON.parse(data).title,revision,updated})));
       }
-      const row=await db.prepare('SELECT data,revision FROM projects WHERE id=?').bind(id).first();
+      const row=await db.prepare('SELECT data,revision FROM sarang_card_projects WHERE id=?').bind(id).first();
       return row ? json({...JSON.parse(row.data),id,revision:row.revision}) : fail('저장된 카드를 찾지 못했습니다.',404);
     }
     case 'POST': {
@@ -108,17 +108,17 @@ async function projects(request,db,id) {
       const revision=id ? input.revision : 0;
       if (!Number.isInteger(revision)) throw new TypeError('저장 버전이 올바르지 않습니다.');
       if (id) {
-        const changed=await db.prepare('UPDATE projects SET data=?,revision=revision+1,updated=? WHERE id=? AND revision=?').bind(data,now(),id,revision).run();
+        const changed=await db.prepare('UPDATE sarang_card_projects SET data=?,revision=revision+1,updated=? WHERE id=? AND revision=?').bind(data,now(),id,revision).run();
         if (!changed.meta.changes) return fail('다른 화면에서 저장됐습니다. 최신 버전을 다시 불러와 주세요.',409);
       } else {
         id=newId();
-        await db.prepare('INSERT INTO projects VALUES (?,?,1,?)').bind(id,data,now()).run();
+        await db.prepare('INSERT INTO sarang_card_projects VALUES (?,?,1,?)').bind(id,data,now()).run();
       }
       return json({...saved,id,revision:revision+1});
     }
     case 'DELETE':
       if (!id) return fail('삭제할 카드를 선택해 주세요.');
-      await db.prepare('DELETE FROM projects WHERE id=?').bind(id).run();
+      await db.prepare('DELETE FROM sarang_card_projects WHERE id=?').bind(id).run();
       return json({ok:true});
     default: return fail('지원하지 않는 요청입니다.',405);
   }
@@ -173,8 +173,9 @@ async function assets(request,env,url,id) {
 
 export default {
   async fetch(request,env) {
-    const url=new URL(request.url), path=url.pathname, method=request.method;
+    const url=new URL(request.url), method=request.method;
     try {
+      const path=decodeURIComponent(url.pathname);
       if (path==='/_editor'||path.startsWith('/_editor/')) return fail('페이지를 찾지 못했습니다.',404);
       const admin=path==='/admin'||path.startsWith('/admin/')||path.startsWith('/api/admin/');
       if (!admin) return path==='/' ? env.ASSETS.fetch(new Request(new URL('/index.html',url),request)) : env.ASSETS.fetch(request);
@@ -187,12 +188,12 @@ export default {
       if (path==='/admin/login'&&method==='GET') return privateStatic(env,url,'login.html');
       if (path==='/api/admin/login'&&method==='POST') return await login(request,env,secure);
       const token=await sessionToken(request);
-      const session=token && await env.EDITOR_DB.prepare('SELECT 1 FROM sessions WHERE token=? AND expires>?').bind(token,now()).first();
+      const session=token && await env.EDITOR_DB.prepare('SELECT 1 FROM sarang_card_sessions WHERE token=? AND expires>?').bind(token,now()).first();
       if (!session) return (path==='/admin'||path==='/admin/')&&method==='GET'
         ? new Response(null,{status:303,headers:{...headers,Location:'/admin/login'}}) : fail('관리자 로그인이 필요합니다.',401);
       if (path==='/api/admin/logout'&&method==='POST') {
         await bodyJSON(request);
-        await env.EDITOR_DB.prepare('DELETE FROM sessions WHERE token=?').bind(token).run();
+        await env.EDITOR_DB.prepare('DELETE FROM sarang_card_sessions WHERE token=?').bind(token).run();
         return json({ok:true},200,{'Set-Cookie':sessionCookie('',0,secure)});
       }
       const files={'/admin':'index.html','/admin/':'index.html','/admin/editor.css':'editor.css','/admin/editor.js':'editor.js'};
@@ -204,7 +205,7 @@ export default {
       return await projects(request,env.EDITOR_DB,match[2]);
     } catch(error) {
       if (error instanceof RangeError) return fail(error.message,413);
-      if (error instanceof SyntaxError) return fail('요청 형식을 확인해 주세요.');
+      if (error instanceof SyntaxError || error instanceof URIError) return fail('요청 형식을 확인해 주세요.');
       if (error instanceof TypeError) return fail(error.message);
       return fail('관리자 저장소를 읽거나 쓰지 못했습니다.',500);
     }

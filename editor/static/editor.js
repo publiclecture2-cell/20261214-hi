@@ -358,6 +358,9 @@ action('download',async()=>{
 action('logout',async()=>{await request('logout',json({}));location.replace('/admin/login');});
 
 setProject(template(false));
+const openingProject = project;
 listProjects().then(async items=>{
-  if (items.length && !dirty) setProject(await request(`projects/${items[0].id}`));
+  if (!items.length || dirty || project !== openingProject) return;
+  const saved = await request(`projects/${items[0].id}`);
+  if (!dirty && project === openingProject) setProject(saved);
 }).catch(error=>status(error.message));
