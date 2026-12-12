@@ -1,0 +1,20 @@
+name = "sarang-editor-local"
+main = "worker.mjs"
+compatibility_date = "2026-11-23"
+workers_dev = false
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "none"
+
+[[d1_databases]]
+binding = "EDITOR_DB"
+database_name = "sarang-editor-local"
+database_id = "00000000-0000-0000-0000-000000000001"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "EDITOR_IMAGES"
+bucket_name = "sarang-editor-local"

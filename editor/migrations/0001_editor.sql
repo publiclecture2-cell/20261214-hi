@@ -1,0 +1,17 @@
+CREATE TABLE IF NOT EXISTS projects (
+  id TEXT PRIMARY KEY,
+  data TEXT NOT NULL,
+  revision INTEGER NOT NULL,
+  updated INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token TEXT PRIMARY KEY,
+  expires INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS attempts (
+  client TEXT PRIMARY KEY,
+  failures INTEGER NOT NULL,
+  expires INTEGER NOT NULL
+);
