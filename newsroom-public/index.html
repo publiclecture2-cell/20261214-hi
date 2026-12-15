@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동네일보</title>
+<style>@font-face {
+      font-family: "BookkMyungjo";
+      src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2302@1.0/BookkMyungjo-Lt.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+@font-face {
+      font-family: "BookkMyungjo";
+      src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2302@1.0/BookkMyungjo-Bd.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+    }
+:root{color:#211c17;background:#f8f2e2;font-family:BookkMyungjo,AppleMyungjo,Batang,serif;--ink:#211c17;--accent:#922f23;--muted:#63564b;--rule:#cbbda7}
+*{box-sizing:border-box}
+body{margin:0}
+a{color:inherit;text-underline-offset:.22em;overflow-wrap:anywhere}
+a:hover{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.wrap{width:min(1240px,calc(100% - 72px));margin-inline:auto}
+.masthead{border-bottom:3px double var(--ink)}
+.edition{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--rule);padding:11px 0;font-size:13px;color:var(--muted)}
+.edition nav a{color:var(--accent)}
+.wordmark{display:block;width:max-content;margin:14px auto 21px;font-size:clamp(54px,7.5vw,103px);font-weight:700;line-height:1.05;letter-spacing:-.09em;text-decoration:none}
+main{padding-block:25px 56px}
+.cover{display:grid;grid-template-columns:minmax(0,2.65fr) minmax(0,1fr);gap:30px}
+.cover article{min-width:0}
+.cover aside{min-width:0;border-left:1px solid var(--rule);padding-left:27px}
+.cover aside h2{border-top:2px solid var(--ink);padding-top:9px;font-size:20px;margin:0 0 12px}
+.cover h1,.story h1{font-size:clamp(29px,4.2vw,53px);letter-spacing:-.055em;line-height:1.18;margin:0 0 13px}
+.cover h1 a,.cover h3 a{text-decoration:none}
+.cover h1 a:hover,.cover h3 a:hover{text-decoration:underline}
+.cover h3{font-size:clamp(18px,2vw,24px);line-height:1.45;margin:7px 0}
+h1,h2,h3,p,li{overflow-wrap:anywhere;word-break:keep-all}
+.kicker,.archive-link{font-size:13px;color:var(--accent);font-weight:700}
+.kicker{margin:0 0 9px}
+.summary,.lead{font-size:clamp(16px,1.7vw,21px);line-height:1.68;margin:0 0 15px}
+.cover aside .summary{font-size:14px}
+figure{margin:0 0 14px}
+img{display:block;width:100%;height:auto}
+.cover .photo{aspect-ratio:1.95;object-fit:cover}
+.cover aside .photo{aspect-ratio:1.75}
+figcaption,.sources,.note{font-size:13px;color:var(--muted);line-height:1.55}
+figcaption{margin-top:8px}
+.story{max-width:75ch;margin-inline:auto;font-size:clamp(16px,2vw,18px);line-height:1.85}
+.story section,.story footer{border-top:1px solid var(--rule);padding-top:18px;margin-top:24px}
+.story section h2,.story footer h2{font-size:clamp(20px,3vw,27px);line-height:1.4;letter-spacing:-.035em;margin:0 0 9px}
+.story p{margin:0 0 16px}
+.story .sources{display:flex;flex-wrap:wrap;gap:5px 14px;margin:10px 0 18px}
+.story figure{margin:21px 0}
+.story ol{padding-left:1.4em}
+@media(max-width:720px){.wrap{width:calc(100% - 32px)}.cover{grid-template-columns:minmax(0,1fr);gap:24px}.cover aside{border-left:0;padding-left:0}.edition{font-size:12px}main{padding-top:17px}}
+</style>
+</head>
+<body>
+<header class="masthead wrap">
+  <div class="edition">
+    <time datetime="2026-12-15">2026년 12월 15일</time>
+    <nav aria-label="독자 메뉴"><a href="index.html#articles">기획기사 목록</a></nav>
+  </div>
+  <a class="wordmark" href="index.html">동네일보</a>
+</header>
+<main class="wrap" id="articles">
+<div class="cover">
+<article>
+<p class="kicker">기획기사 · <time datetime="2026-12-15">2026-12-15</time></p>
+<h1><a href="articles/air-quality.html">미세먼지 계절관리제, 노후차 제한 이어가고 사업장 감시 강화</a></h1>
+<p class="summary">정부가 이달부터 초미세먼지 계절관리제에 들어갔다. 직전 계절에 달성하지 못한 농도 목표를 다시 내걸고, 수도권과 주요 도시의 노후차 운행 제한을 이어가면서 사업장 배출 감시와 다중이용시설 실내공기질 점검을 강화한다. 국립환경과학원은 올겨울 대기 정체와 습윤한 공기가 초미세먼지 농도를 높일 수 있다고 봤다.</p>
+<figure><img class="photo" src="images/air-quality.jpg" alt="남산 서울타워에서 바라본 서울 도심. (자료 사진 · 2008-04-25 촬영)"><figcaption>남산 서울타워에서 바라본 서울 도심. (자료 사진 · 2008-04-25 촬영) · taylorandayumi · CC BY 2.0 · <a href="https://commons.wikimedia.org/wiki/File:Seoul_tower_smog_and_dusty_view.jpg">사진 출처</a> · <a href="https://creativecommons.org/licenses/by/2.0">이용 조건</a></figcaption></figure>
+<p><a class="archive-link" href="articles/air-quality.html">기사 읽기</a></p>
+</article>
+<aside aria-labelledby="related-title"><h2 id="related-title">다른 기획기사</h2>
+<article>
+<figure><img class="photo" src="images/night-bus.jpg" alt="2025년 10월 24일 저녁, 서울 강남역 중앙차로 정류장에 버스가 정차해 있다."><figcaption>2025년 10월 24일 저녁, 서울 강남역 중앙차로 정류장에 버스가 정차해 있다. 자료 사진. · *Youngjin · CC BY-SA 4.0 · <a href="https://commons.wikimedia.org/wiki/File:Night_view_at_Gangnam_station_bus_stop_20251024.jpg">사진 출처</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0">이용 조건</a></figcaption></figure>
+<h3><a href="articles/night-bus.html">서울, 연말 버스 막차 자정 넘어 연장…집까지 환승 이어질까</a></h3>
+<p class="summary">서울시가 12월 17일부터 31일까지 서울역·강남역 등 주요 지점을 지나는 시내버스 막차를 자정 이후까지 연장하고 올빼미버스를 증차할 계획이다. 늦게 열차에서 내린 승객과 야간 근무자의 귀갓길이 나아지는지는 막차가 필요한 정류장에 제때 도착하고 집 근처까지 가는 다음 차와 이어지는지에 달려 있다.</p>
+</article>
+</aside></div>
+</main>
+</body>
+</html>
